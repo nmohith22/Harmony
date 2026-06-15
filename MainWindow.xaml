@@ -1,0 +1,127 @@
+<Window x:Class="Harmony.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Harmony" Height="250" Width="550" WindowStyle="None" 
+        AllowsTransparency="True" Background="Transparent" MouseDown="Window_MouseDown" 
+        Topmost="True" ShowInTaskbar="True" SizeChanged="Window_SizeChanged" MinWidth="100" MinHeight="100">
+
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0" ResizeBorderThickness="8" GlassFrameThickness="0"/>
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="MainBorder" Background="Transparent">
+        <Grid x:Name="RootGrid">
+            <Grid.Clip>
+                <RectangleGeometry x:Name="MasterClip" RadiusX="20" RadiusY="20"/>
+            </Grid.Clip>
+
+            <Image x:Name="BackgroundImage" Stretch="UniformToFill">
+                <Image.Effect><BlurEffect Radius="40"/></Image.Effect>
+            </Image>
+            <Rectangle x:Name="BackgroundOverlay"/>
+            <Border x:Name="ThemeBorder" CornerRadius="20" BorderBrush="#33FFFFFF" BorderThickness="1.5"/>
+
+            <Grid x:Name="MainContentGrid" Margin="25">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="50"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,-10,0,0">
+                    <Button Click="OpenYTMusic_Click" Cursor="Hand" Margin="0,0,15,0" ToolTip="YouTube Music">
+                        <Path Stretch="Uniform" Width="16" Height="16" Data="M 2,4 L 14,4 A 2,2 0 0 1 16,6 L 16,14 A 2,2 0 0 1 14,16 L 2,16 A 2,2 0 0 1 0,14 L 0,6 A 2,2 0 0 1 2,4 Z M 6,7 L 11,10 L 6,13 Z" Fill="Red"/>
+                    </Button>
+                    <Button Click="ToggleMiniMode_Click" Cursor="Hand" Margin="0,0,15,0">
+                        <Path x:Name="ExpandIcon" Stretch="Uniform" Width="12" Height="12" Data="M 3,0 L 7,4 L 11,0" Stroke="White" StrokeThickness="2"/>
+                    </Button>
+                    <Button Content="✕" Click="CloseApp_Click" Cursor="Hand" x:Name="CloseBtn" Foreground="White" FontSize="16" FontWeight="Bold"/>
+                </StackPanel>
+
+                <Grid Grid.Row="1" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border CornerRadius="12" Width="100" Height="100" ClipToBounds="True" Background="#22FFFFFF">
+                        <Image x:Name="AlbumArtDisplay" Stretch="UniformToFill"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
+                        <TextBlock x:Name="TrackTitle" Text="Not Playing" FontSize="20" FontWeight="Bold" TextTrimming="CharacterEllipsis" Foreground="White"/>
+                        <TextBlock x:Name="TrackArtist" Text="Connect to Media" FontSize="14" Opacity="0.8" TextTrimming="CharacterEllipsis" Foreground="White"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="⏮" Click="Prev_Click" FontSize="22" x:Name="PrevBtn" Foreground="White" Cursor="Hand"/>
+                            <Button Click="TogglePlay_Click" Margin="25,0" Cursor="Hand">
+                                <Path x:Name="PlayPauseIcon" Stretch="Uniform" Width="20" Height="20" Fill="White" Data="M 0,0 L 18,11 L 0,22 Z"/>
+                            </Button>
+                            <Button Content="⏭" Click="Next_Click" FontSize="22" x:Name="NextBtn" Foreground="White" Cursor="Hand"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <Grid x:Name="VisualizerContainer" Grid.Row="2" VerticalAlignment="Bottom" Height="40" Background="Transparent" MouseLeftButtonDown="Visualizer_Seek" Cursor="Hand">
+                    <Canvas x:Name="VisualizerCanvas"/>
+                </Grid>
+            </Grid>
+
+            <Grid x:Name="YTMusicModal" Visibility="Collapsed">
+                <Border Background="#EE111111" CornerRadius="20">
+                     <Grid>
+                         <Grid.RowDefinitions>
+                             <RowDefinition Height="40"/>
+                             <RowDefinition Height="*"/>
+                         </Grid.RowDefinitions>
+                         <!-- Title bar of modal -->
+                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="10,10,10,0" Grid.Row="0">
+                              <Button Content="✕" Click="CloseYTMusic_Click" Cursor="Hand" Foreground="White" FontSize="16" FontWeight="Bold"/>
+                         </StackPanel>
+                         <TextBlock Text="YouTube Music" Foreground="White" FontSize="16" FontWeight="Bold" Margin="20,10,0,0" HorizontalAlignment="Left"/>
+                         <Border Grid.Row="1" Margin="10,0,10,10" CornerRadius="10" ClipToBounds="True">
+                             <wv2:WebView2 x:Name="YTWebView" Source="https://music.youtube.com"/>
+                         </Border>
+                     </Grid>
+                </Border>
+            </Grid>
+
+            <Grid x:Name="MiniModeGrid" Visibility="Collapsed">
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Width="220" Height="220">
+                    <Canvas x:Name="MiniVisualizerCanvas" Width="220" Height="220"/>
+                    <Canvas x:Name="CircularTextCanvas" Width="220" Height="220">
+                        <Canvas.RenderTransform>
+                            <RotateTransform x:Name="TextOrbitRotation" CenterX="110" CenterY="110"/>
+                        </Canvas.RenderTransform>
+                    </Canvas>
+                    <Button Click="TogglePlay_Click" Width="80" Height="80" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Grid>
+                            <Ellipse x:Name="MiniWaveCircle" Fill="White" Opacity="0.1" Width="80" Height="80"/>
+                            <Path x:Name="MiniPlayPauseIcon" Stretch="Uniform" Width="22" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Button>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,15">
+                        <Button Content="⏮" Click="Prev_Click" FontSize="14" Foreground="White" Margin="0,0,25,0" Cursor="Hand"/>
+                        <Button Click="ToggleMiniMode_Click" Cursor="Hand">
+                            <Path Width="11" Height="11" Data="M 0,0 L 4,4 M 10,0 L 6,4 M 0,10 L 4,6 M 10,10 L 6,6" Stroke="White" StrokeThickness="2"/>
+                        </Button>
+                        <Button Content="⏭" Click="Next_Click" FontSize="14" Foreground="White" Margin="25,0,0,0" Cursor="Hand"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

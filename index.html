@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Harmony</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container" id="appContainer" style="overflow: hidden; border-radius: 20px;">
+    
+    <!-- Drag region (Top 125px only so we don't overlap waveform seeking) -->
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 125px; -webkit-app-region: drag; z-index: 0;"></div>
+
+    <!-- Seek region for waveform (Bottom part). Background is required to capture clicks in empty divs -->
+    <div id="seekRegion" style="position: absolute; top: 125px; left: 0; width: 100%; bottom: 0; background: rgba(0,0,0,0.01); -webkit-app-region: no-drag; z-index: 10; cursor: pointer;"></div>
+
+    <!-- Visualizer Canvas -->
+    <canvas id="visualizer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; clip-path: inset(0 0 0 0 round 20px);"></canvas>
+
+    <div class="main-player" id="mainPlayer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none;">
+      
+      <!-- Explicit absolute positioned left info container -->
+      <div id="absoluteLeftInfo" style="position: absolute; top: 20px; left: 20px; z-index: 99999; display: flex; align-items: flex-start; pointer-events: auto; -webkit-app-region: no-drag;">
+        <div class="album-art" id="albumArt" style="width: 100px; height: 100px; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,0.1); margin-right: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); flex-shrink: 0;">
+          <div class="art-placeholder" style="color: rgba(255,255,255,0.6); font-size: 12px; display: flex; align-items: center; justify-content: center; height: 100%;">No Media</div>
+        </div>
+        <div class="track-info" style="display: flex; flex-direction: column;">
+          <h2 id="trackTitle" style="margin: 0 0 2px 0; font-size: 18px; font-weight: bold; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">Not Playing</h2>
+          <p id="trackArtist" style="margin: 0 0 5px 0; font-size: 14px; color: rgba(255,255,255,0.8);">Connect to Media</p>
+          <div class="playback-controls" style="display: flex; align-items: center;">
+            <button id="btnPrev" style="background: transparent; border: none; color: white; cursor: pointer; pointer-events: auto; -webkit-app-region: no-drag; margin-right: 10px;">
+              <svg viewBox="0 0 24 24" width="24" height="24" style="pointer-events: none;"><path fill="currentColor" d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button id="btnPlayPause" style="background: transparent; border: none; color: white; cursor: pointer; pointer-events: auto; -webkit-app-region: no-drag; margin-right: 10px;">
+              <svg id="iconPlay" viewBox="0 0 24 24" width="36" height="36" style="pointer-events: none;"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+              <svg id="iconPause" viewBox="0 0 24 24" width="36" height="36" style="display:none; pointer-events: none;"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button id="btnNext" style="background: transparent; border: none; color: white; cursor: pointer; pointer-events: auto; -webkit-app-region: no-drag;">
+              <svg viewBox="0 0 24 24" width="24" height="24" style="pointer-events: none;"><path fill="currentColor" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explicit absolute positioned right controls container -->
+      <div id="absoluteRightControls" style="position: absolute; top: 20px; right: 20px; z-index: 99999; display: flex; align-items: flex-start; pointer-events: auto; -webkit-app-region: no-drag;">
+        <button id="btnAppleMusic" title="Apple Music" style="background: rgba(255,255,255,0.1); border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; -webkit-app-region: no-drag; margin-right: 10px;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="#FFFFFF" style="pointer-events: none;">
+             <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.19 2.24-.86 3.44-.86 1.81.19 2.95.78 3.65 1.83-3.06 1.77-2.52 5.92.51 7.15-.65 1.58-1.57 3.04-2.68 4.05zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+          </svg>
+        </button>
+        <button id="btnSpotify" title="Spotify" style="background: rgba(255,255,255,0.1); border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; -webkit-app-region: no-drag; margin-right: 10px;">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="#1DB954" style="pointer-events: none;">
+             <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.54.659.301 1.02zm1.44-3.3c-.301.42-.84.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.48.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15.001 10.62 18.661 12.84c.42.24.54.84.3 1.2zM19.08 10.5c-3.96-2.34-10.44-2.58-14.22-1.44-.6.18-1.2-.18-1.38-.72-.18-.6.18-1.2.72-1.38 4.38-1.2 11.52-.96 16.08 1.74.54.3.72 1.02.42 1.56-.24.48-.96.66-1.62.24z"/>
+          </svg>
+        </button>
+        <button id="btnYtMusic" title="YouTube Music" style="background: rgba(255,255,255,0.1); border: none; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; pointer-events: auto; -webkit-app-region: no-drag; margin-right: 10px;">
+          <svg viewBox="0 0 24 24" width="20" height="20" style="pointer-events: none;">
+            <circle cx="12" cy="12" r="11" fill="#FF0000" />
+            <circle cx="12" cy="12" r="7" fill="none" stroke="#FFFFFF" stroke-width="1.5" />
+            <polygon points="10,8 16,12 10,16" fill="#FFFFFF" />
+          </svg>
+        </button>
+        <button id="btnClose" title="Close App" style="background: rgba(255,255,255,0.1); border: none; border-radius: 50%; width: 36px; height: 36px; color: white; font-weight: bold; cursor: pointer; pointer-events: auto; -webkit-app-region: no-drag; display: flex; align-items: center; justify-content: center;">✕</button>
+      </div>
+
+    </div>
+
+    <!-- YT Music Modal -->
+    <div class="yt-modal" id="ytModal">
+      <div class="yt-header">
+        <div class="drag-area-yt">YouTube Music</div>
+        <button id="btnMinimizeYt" title="Minimize to mini-player">🗕 Minimize</button>
+      </div>
+      <div class="yt-webview-container">
+        <webview id="ytWebview" src="https://music.youtube.com" allowpopups></webview>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

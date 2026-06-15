@@ -1,0 +1,22 @@
+{
+  "name": "harmony-player",
+  "version": "1.0.0",
+  "description": "Popup audio player with YT Music integration",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder build --win"
+  },
+  "devDependencies": {
+    "electron": "^28.2.3",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.mskyl.harmony",
+    "productName": "Harmony",
+    "win": {
+      "target": "nsis",
+      "icon": "10181264.ico"
+    }
+  }
+}
