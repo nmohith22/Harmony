@@ -38,9 +38,11 @@ btnClose.addEventListener('click', () => {
 
 btnYtMusic.addEventListener('click', () => {
   document.querySelector('.drag-area-yt').innerText = "YouTube Music";
-  if (ytWebview.src !== "https://music.youtube.com/") {
-     ytWebview.src = "https://music.youtube.com/";
-  }
+  try {
+    if (!ytWebview.getURL().includes("music.youtube.com")) {
+       ytWebview.src = "https://music.youtube.com/";
+    }
+  } catch(e) {}
   isYtMusicOpen = true;
   ytModal.classList.add('active');
   mainPlayer.style.opacity = '0';
@@ -52,9 +54,11 @@ const btnAppleMusic = document.getElementById('btnAppleMusic');
 if (btnAppleMusic) {
   btnAppleMusic.addEventListener('click', () => {
     document.querySelector('.drag-area-yt').innerText = "Apple Music";
-    if (ytWebview.src !== "https://music.apple.com/") {
-       ytWebview.src = "https://music.apple.com/";
-    }
+    try {
+      if (!ytWebview.getURL().includes("music.apple.com")) {
+         ytWebview.src = "https://music.apple.com/";
+      }
+    } catch(e) {}
     isYtMusicOpen = true;
     ytModal.classList.add('active');
     mainPlayer.style.opacity = '0';
@@ -67,9 +71,11 @@ const btnSpotify = document.getElementById('btnSpotify');
 if (btnSpotify) {
   btnSpotify.addEventListener('click', () => {
     document.querySelector('.drag-area-yt').innerText = "Spotify";
-    if (ytWebview.src !== "https://open.spotify.com/") {
-       ytWebview.src = "https://open.spotify.com/";
-    }
+    try {
+      if (!ytWebview.getURL().includes("open.spotify.com")) {
+         ytWebview.src = "https://open.spotify.com/";
+      }
+    } catch(e) {}
     isYtMusicOpen = true;
     ytModal.classList.add('active');
     mainPlayer.style.opacity = '0';
@@ -250,13 +256,19 @@ async function setupVisualizer() {
       const rect = seekRegion.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const percentage = x / rect.width;
+      
+      console.log('Seeking to percentage:', percentage);
+      
       ytWebview.executeJavaScript(`
         (() => {
-          const player = document.getElementById('movie_player');
-          if (player && player.getDuration) {
-            const targetSeconds = Math.round(player.getDuration() * ${percentage});
-            player.seekTo(targetSeconds, true);
-          }
+          try {
+            const player = document.getElementById('movie_player');
+            if (player && player.getDuration) {
+              const targetSeconds = Math.round(player.getDuration() * ${percentage});
+              player.seekTo(targetSeconds, true);
+              console.log('Seeked to', targetSeconds);
+            }
+          } catch(e) {}
         })();
       `);
     });
